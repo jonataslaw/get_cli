@@ -29,6 +29,7 @@ final List<Command> commands = [
   RemoveCommand(),
   SortCommand(),
   UpdateCommand(),
+  CleanCommand(),
 ];
 
 class CommandParent extends Command {

@@ -15,6 +15,11 @@ class ShellUtils {
     await run('dart pub get', verbose: true);
   }
 
+  static Future<void> flutterClean() async {
+    LogService.info('Running `flutter clean` …');
+    await run('flutter clean', verbose: true);
+  }
+
   static Future<void> addPackage(String package) async {
     LogService.info('Adding package $package …');
     await run('dart pub add $package', verbose: true);
@@ -33,11 +38,9 @@ class ShellUtils {
   ) async {
     LogService.info('Running `flutter create $path` …');
 
- // Note: -i and -a flags are only supported for --template=plugin
- // For regular Flutter projects, Flutter uses Swift/Kotlin by default 
-   await run( 
-       'flutter create --no-pub --org $org "$path"', 
-        verbose: true);
+    // Note: -i and -a flags are only supported for --template=plugin
+    // For regular Flutter projects, Flutter uses Swift/Kotlin by default
+    await run('flutter create --no-pub --org $org "$path"', verbose: true);
   }
 
   static Future<void> update(

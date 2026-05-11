@@ -36,6 +36,7 @@
   "example": "Example:",
   "warning": "Warning:",
   "hint": {
+    "clean": "Runs flutter clean",
     "create": {
       "controller": "Generate controller",
       "page": "Use to generate pages",
