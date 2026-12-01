@@ -3,34 +3,43 @@ import 'dart:io';
 import 'package:path/path.dart';
 import 'package:yaml/yaml.dart';
 
-import '../../../core/internationalization.dart';
-import '../../../core/locales.g.dart';
 import '../../../functions/version/check_dev_version.dart';
 import '../logger/log_utils.dart';
 
 class PubspecLock {
-  static Future<String?> getVersionCli({bool disableLog = false}) async {
+  static const String cliVersion = '1.9.1';
+
+  static Future<String?> getVersionCli({
+    bool disableLog = false,
+    Uri? scriptUri,
+    String? resolvedExecutable,
+  }) async {
     try {
-      var scriptFile = Platform.script.toFilePath();
-      var pathToPubLock = join(dirname(scriptFile), '../pubspec.lock');
-      final file = File(pathToPubLock);
-      var text = loadYaml(await file.readAsString());
-      if (text['packages']['get_cli'] == null) {
-        if (isDevVersion()) {
-          if (!disableLog) {
-            LogService.info('Development version');
-          }
+      final script = scriptUri ?? Platform.script;
+      final fromDartVm = isRunningFromDartVm(resolvedExecutable);
+      if (fromDartVm && isDevVersion(script)) {
+        if (!disableLog) {
+          LogService.info('Development version');
         }
         return null;
       }
-      var version = text['packages']['get_cli']['version'].toString();
-      return version;
-    } on Exception catch (_) {
-      if (!disableLog) {
-        LogService.error(
-            Translation(LocaleKeys.error_cli_version_not_found).tr);
+      if (fromDartVm && script.scheme == 'file') {
+        final scriptFile = script.toFilePath();
+        final pathToPubLock = join(dirname(scriptFile), '../pubspec.lock');
+        final file = File(pathToPubLock);
+        if (await file.exists()) {
+          final text = loadYaml(await file.readAsString());
+          if (text is Map && text['packages'] is Map) {
+            final packageEntry = text['packages']['get_cli'];
+            if (packageEntry is Map && packageEntry['version'] != null) {
+              return packageEntry['version'].toString();
+            }
+          }
+        }
       }
-      return null;
+      return cliVersion;
+    } on Exception catch (_) {
+      return cliVersion;
     }
   }
 }
